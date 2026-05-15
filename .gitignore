@@ -1,0 +1,29 @@
+# Claude Code — user-local settings (not project configuration)
+.claude/settings.local.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.idea/
+*.swp
+*.swo
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Rust
+target/
+
+# .NET
+bin/
+obj/
+
+# Elixir
+_build/
+deps/
+.mix/
