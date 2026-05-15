@@ -8,8 +8,8 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-$Repo   = '<owner>/<repo>'
-$Branch = 'main'
+$Repo   = 'axler8r/Workbench'
+$Branch = 'stable'
 
 $projectRoot     = Get-Location
 $devcontainerDir = Join-Path $projectRoot '.devcontainer'

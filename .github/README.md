@@ -40,14 +40,14 @@ Replace `rust` with `python`, `dotnet`, or `elixir` as needed.
 ### install.sh (Linux / macOS)
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/<owner>/<repo>/main/install.sh | \
+curl -fsSL https://raw.githubusercontent.com/axler8r/Workbench/stable/install.sh | \
   bash -s -- --stack rust
 ```
 
 ### install.ps1 (Windows PowerShell)
 
 ```powershell
-& ([scriptblock]::Create((Invoke-RestMethod 'https://raw.githubusercontent.com/<owner>/<repo>/main/install.ps1'))) -Stack rust
+& ([scriptblock]::Create((Invoke-RestMethod 'https://raw.githubusercontent.com/axler8r/Workbench/stable/install.ps1'))) -Stack rust
 ```
 
 `Invoke-RestMethod` downloads the script as a string; wrapping it in
@@ -61,7 +61,7 @@ Downloads the repo as a tarball and extracts only the template you want:
 ```sh
 cd /path/to/my-project
 mkdir -p .devcontainer
-curl -L "https://github.com/<owner>/<repo>/archive/refs/heads/main.tar.gz" | \
+curl -L "https://github.com/axler8r/Workbench/archive/refs/heads/stable.tar.gz" | \
   tar -xz --strip-components=3 -C .devcontainer/ '*/templates/rust/'
 mv .devcontainer/Makefile .
 ```
@@ -74,7 +74,7 @@ useful for private repos:
 ```sh
 cd /path/to/my-project
 mkdir -p .devcontainer
-gh api repos/<owner>/<repo>/tarball/main | \
+gh api repos/axler8r/Workbench/tarball/stable | \
   tar -xz --strip-components=3 -C .devcontainer/ '*/templates/rust/'
 mv .devcontainer/Makefile .
 ```
@@ -83,7 +83,7 @@ mv .devcontainer/Makefile .
 is marked as a [template repository][gh-template]:
 
 ```sh
-gh repo create my-project --template <owner>/<repo> --clone
+gh repo create my-project --template axler8r/Workbench --clone
 ```
 
 [gh-template]: https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-template-repository
@@ -91,7 +91,7 @@ gh repo create my-project --template <owner>/<repo> --clone
 ### Clone and copy
 
 ```sh
-git clone --depth=1 <repo-url> /tmp/workbench
+git clone --depth=1 https://github.com/axler8r/Workbench.git /tmp/workbench
 cd /path/to/my-project
 mkdir -p .devcontainer
 cp /tmp/workbench/templates/rust/Dockerfile \
@@ -149,4 +149,4 @@ make test     # run the test suite inside the container
 
 Cross-session implementation decisions — exact image tags, pinned versions,
 Makefile variable names, README structure — are recorded in
-[DECISIONS.md](DECISIONS.md).
+[DECISIONS.md](.claude/DECISIONS.md).

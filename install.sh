@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-REPO="<owner>/<repo>"
-BRANCH="main"
+REPO="axler8r/Workbench"
+BRANCH="stable"
 VALID_STACKS="dotnet elixir python rust"
 STACK=""
 
