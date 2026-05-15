@@ -1,0 +1,24 @@
+{
+  "name": "Azure AI Foundry (.NET)",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "features": {
+    "ghcr.io/devcontainers/features/azure-cli:1.2.9": {}
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-dotnettools.csdevkit",
+        "jmrog.vscode-nuget-package-manager"
+      ],
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "zsh",
+        "dotnet.dotnetPath": "/usr/local/dotnet-sdk/dotnet"
+      }
+    }
+  },
+  "remoteUser": "vscode",
+  "containerUser": "vscode",
+  "workspaceFolder": "/workspaces/foundry"
+}
