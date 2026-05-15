@@ -155,4 +155,4 @@ your own multi-stage production `Dockerfile`.
 ## Conventions
 
 Project-wide template conventions are captured in
-[DECISIONS.md](../../DECISIONS.md) at the repository root.
+[DECISIONS.md](../../.claude/DECISIONS.md) in the `.claude/` directory.
