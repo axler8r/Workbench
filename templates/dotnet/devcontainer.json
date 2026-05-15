@@ -1,0 +1,21 @@
+{
+  "name": ".NET",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-dotnettools.csdevkit",
+        "jmrog.vscode-nuget-package-manager"
+      ],
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "zsh",
+        "dotnet.dotnetPath": "/usr/local/dotnet-sdk/dotnet"
+      }
+    }
+  },
+  "remoteUser": "vscode",
+  "containerUser": "vscode",
+  "workspaceFolder": "/workspaces/dotnet"
+}
