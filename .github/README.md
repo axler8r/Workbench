@@ -6,12 +6,12 @@ in Container" — or independently via Docker and `make`.
 
 ## Templates
 
-| Stack   | Directory          | Base image                                | Compiler layer               |
-|---------|--------------------|-------------------------------------------|------------------------------|
-| .NET    | `templates/dotnet` | `mcr.microsoft.com/dotnet/aspnet:9.0-...` | .NET SDK 9 via dotnet-install |
-| Elixir  | `templates/elixir` | `erlang:27.3-slim`                        | Elixir 1.17.3 + Mix          |
-| Python  | `templates/python` | `python:3.13-slim-bookworm`               | pip + build tools            |
-| Rust    | `templates/rust`   | `debian:bookworm-20250630-slim`           | rustup + cargo 1.83.0        |
+| Stack  | Directory          | Base image                                | Compiler layer                |
+| ------ | ------------------ | ----------------------------------------- | ----------------------------- |
+| .NET   | `templates/dotnet` | `mcr.microsoft.com/dotnet/aspnet:9.0-...` | .NET SDK 9 via dotnet-install |
+| Elixir | `templates/elixir` | `erlang:27.3-slim`                        | Elixir 1.17.3 + Mix           |
+| Python | `templates/python` | `python:3.13-slim-bookworm`               | pip + build tools             |
+| Rust   | `templates/rust`   | `debian:bookworm-20250630-slim`           | rustup + cargo 1.83.0         |
 
 Each template contains exactly four files:
 
@@ -29,7 +29,7 @@ Copy the template for your stack into a project directory. Files are placed as
 follows:
 
 | File                | Destination      |
-|---------------------|------------------|
+| ------------------- | ---------------- |
 | `Dockerfile`        | `.devcontainer/` |
 | `devcontainer.json` | `.devcontainer/` |
 | `README.md`         | `.devcontainer/` |
@@ -121,15 +121,15 @@ make test     # run the test suite inside the container
 
 ## Make targets (all templates)
 
-| Target   | Description                                        |
-|----------|----------------------------------------------------|
-| `help`   | Print available targets **(default)**              |
-| `build`  | Build the Dev Container image                      |
-| `run`    | Run the container with the workspace mounted       |
-| `test`   | Execute the test suite inside the container        |
-| `lint`   | Run the linter (no-op outside the Dev Container)   |
-| `format` | Run the formatter (no-op outside the Dev Container)|
-| `clean`  | Remove build artefacts                             |
+| Target   | Description                                         |
+| -------- | --------------------------------------------------- |
+| `help`   | Print available targets **(default)**               |
+| `build`  | Build the Dev Container image                       |
+| `run`    | Run the container with the workspace mounted        |
+| `test`   | Execute the test suite inside the container         |
+| `lint`   | Run the linter (no-op outside the Dev Container)    |
+| `format` | Run the formatter (no-op outside the Dev Container) |
+| `clean`  | Remove build artefacts                              |
 
 ## Design principles
 

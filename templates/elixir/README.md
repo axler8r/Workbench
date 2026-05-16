@@ -38,12 +38,19 @@ make run
 
 Four-stage multi-stage build. Each stage is independently targetable:
 
-| Stage      | Contents                                                                    | Ships to production? |
-|------------|-----------------------------------------------------------------------------|----------------------|
-| `base`     | `erlang:27.3-slim` (BEAM VM + OTP). Locale and env only.                    | Yes                  |
-| `runtime`  | `ca-certificates`, `libssl3`, `tini`. Runtime ABI surface only.             | Yes                  |
-| `deps`     | `zsh`, `make`, `git`, `curl`, `build-essential`, `pkg-config`, `sudo`, `unzip`. `vscode` user (uid/gid 1000). | Yes |
-| `compiler` | Elixir 1.17.3 (prebuilt OTP-27 release). Mix + Hex. System-wide at `/usr/local/elixir`. | No |
+| Stage      | Contents                                                                                                                 | Ships to production? |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------ | -------------------- |
+| `base`     | `erlang:27.3-slim` (BEAM VM + OTP). Locale and env only.                                                                 | Yes                  |
+| `runtime`  | `ca-certificates`, `libssl3`, `tini`. Runtime ABI surface only.                                                          | Yes                  |
+| `deps`     | `build-essential`, `pkg-config`, `make`, `locales`, `unzip`. `vscode` user (uid/gid 1000, default shell `bash`).         | Yes                  |
+| `compiler` | `curl` (build-time fetch only) + Elixir 1.17.3 (prebuilt OTP-27 release). Mix + Hex. System-wide at `/usr/local/elixir`. | No                   |
+
+The developer shell (`zsh` + oh-my-zsh), `git`, and `sudo` are added on top
+of the image by the `common-utils` feature in `devcontainer.json` — they are
+not part of the production-target `deps` stage. `curl` lives in the
+`compiler` stage because it is only needed to fetch the Elixir release.
+`unzip` is retained in `deps` because it is also a small, build-time-only
+tool but is grouped with the rest of the apt-installed dev tooling.
 
 **Why `erlang` is the base image.** A compiled Elixir application — built with
 `mix release` — is a self-contained Erlang release. It runs directly on the
@@ -62,19 +69,25 @@ For a production-ready runtime image without Elixir, see
 
 ### `devcontainer.json`
 
-References the `Dockerfile` as its build source. No `features` block is used:
-Elixir and Mix are already installed by the `compiler` stage, so adding an
-Elixir devcontainer feature would duplicate work and risk version conflicts.
+References the `Dockerfile` as its build source. The
+`ghcr.io/devcontainers/features/common-utils:2.5.8` feature supplies the
+developer shell (`zsh` + oh-my-zsh), `git`, and `sudo`, and configures zsh
+as the default shell for the existing `vscode` user. `upgradePackages: false`
+prevents the feature from running `apt-get upgrade` on every rebuild, which
+would undermine the deterministic package set pinned by the Dockerfile. The
+`terminal.integrated.defaultProfile.linux` setting in `customizations.vscode`
+matches that default.
 
-The `terminal.integrated.defaultProfile.linux` setting is wired to `zsh` to
-match the shell configured for the `vscode` user.
+An Elixir devcontainer feature is **not** used: Elixir and Mix are already
+installed by the `compiler` stage, so adding it would duplicate work and
+risk version conflicts.
 
 ### `Makefile`
 
 Two overridable variables:
 
 | Variable     | Default            | Purpose                              |
-|--------------|--------------------|--------------------------------------|
+| ------------ | ------------------ | ------------------------------------ |
 | `IMAGE_NAME` | `workbench-elixir` | Docker image tag used by all targets |
 | `WORKSPACE`  | `$(CURDIR)`        | Host path mounted into the container |
 
@@ -86,15 +99,15 @@ This file.
 
 ## Make targets
 
-| Target   | Description                                        |
-|----------|----------------------------------------------------|
-| `help`   | Print available targets                            |
-| `build`  | Build the Dev Container image                      |
-| `run`    | Run the container with the workspace mounted       |
-| `test`   | Run mix test inside the container                  |
-| `lint`   | Run mix credo (no-op outside the Dev Container)    |
-| `format` | Run mix format (no-op outside the Dev Container)   |
-| `clean`  | Remove build artefacts                             |
+| Target   | Description                                      |
+| -------- | ------------------------------------------------ |
+| `help`   | Print available targets                          |
+| `build`  | Build the Dev Container image                    |
+| `run`    | Run the container with the workspace mounted     |
+| `test`   | Run mix test inside the container                |
+| `lint`   | Run mix credo (no-op outside the Dev Container)  |
+| `format` | Run mix format (no-op outside the Dev Container) |
+| `clean`  | Remove build artefacts                           |
 
 `lint` and `format` detect whether they are running inside a container by
 checking `$REMOTE_CONTAINERS`, `$CODESPACES`, and `/.dockerenv`. Outside a

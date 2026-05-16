@@ -34,12 +34,17 @@ make run
 
 Four-stage multi-stage build. Each stage is independently targetable:
 
-| Stage      | Contents                                                          | Ships to production? |
-|------------|-------------------------------------------------------------------|----------------------|
-| `base`     | Pinned `debian:bookworm-20250630-slim`. Locale and env only.     | Yes                  |
-| `runtime`  | `ca-certificates`, `libssl3`, `tini`. Runtime ABI surface only.  | Yes                  |
-| `deps`     | `zsh`, `make`, `git`, `curl`, `build-essential`, `pkg-config`, `sudo`. `vscode` user (uid/gid 1000). | Yes |
-| `compiler` | `rustup` + `cargo` 1.83.0 (minimal profile). System-wide at `/usr/local/{rustup,cargo}`. | No |
+| Stage      | Contents                                                                                                                  | Ships to production? |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| `base`     | Pinned `debian:bookworm-20250630-slim`. Locale and env only.                                                              | Yes                  |
+| `runtime`  | `ca-certificates`, `libssl3`, `tini`. Runtime ABI surface only.                                                           | Yes                  |
+| `deps`     | `build-essential`, `pkg-config`, `make`, `locales`. `vscode` user (uid/gid 1000, default shell `bash`).                   | Yes                  |
+| `compiler` | `curl` (build-time fetch only) + `rustup` + `cargo` 1.83.0 (minimal profile). System-wide at `/usr/local/{rustup,cargo}`. | No                   |
+
+The developer shell (`zsh` + oh-my-zsh), `git`, and `sudo` are added on top
+of the image by the `common-utils` feature in `devcontainer.json` — they are
+not part of the production-target `deps` stage. `curl` lives in the
+`compiler` stage because it is only needed to fetch the rustup installer.
 
 The default `docker build` produces the `compiler` stage (full dev environment).
 For a production-ready runtime image without the Rust toolchain, see
@@ -47,11 +52,18 @@ For a production-ready runtime image without the Rust toolchain, see
 
 ### `devcontainer.json`
 
-References the `Dockerfile` as its build source. The `postCreateCommand`
-adds the development components — clippy, rustfmt, and rust-analyzer — using
-`rustup component add` after the container starts. No `features` block is
-used: rustup is already installed by the `compiler` stage, so adding the
-official Rust feature would duplicate work.
+References the `Dockerfile` as its build source. The
+`ghcr.io/devcontainers/features/common-utils:2.5.8` feature supplies the
+developer shell (`zsh` + oh-my-zsh), `git`, and `sudo`, and configures zsh
+as the default shell for the existing `vscode` user. `upgradePackages: false`
+prevents the feature from running `apt-get upgrade` on every rebuild, which
+would undermine the deterministic package set pinned by the Dockerfile.
+
+The `postCreateCommand` adds the Rust development components — clippy,
+rustfmt, and rust-analyzer — using `rustup component add` after the
+container starts. The official Rust feature is **not** used: rustup is
+already installed by the `compiler` stage, so adding it would duplicate
+work.
 
 The `rust-analyzer.check.command` setting is wired to `clippy` so the
 extension surfaces clippy diagnostics inline rather than just `cargo check`
@@ -62,7 +74,7 @@ output.
 Two overridable variables:
 
 | Variable     | Default          | Purpose                              |
-|--------------|------------------|--------------------------------------|
+| ------------ | ---------------- | ------------------------------------ |
 | `IMAGE_NAME` | `workbench-rust` | Docker image tag used by all targets |
 | `WORKSPACE`  | `$(CURDIR)`      | Host path mounted into the container |
 
@@ -74,15 +86,15 @@ This file.
 
 ## Make targets
 
-| Target   | Description                                        |
-|----------|----------------------------------------------------|
-| `help`   | Print available targets                            |
-| `build`  | Build the Dev Container image                      |
-| `run`    | Run the container with the workspace mounted       |
-| `test`   | Run cargo test inside the container                |
-| `lint`   | Run clippy (no-op outside the Dev Container)       |
-| `format` | Run rustfmt (no-op outside the Dev Container)      |
-| `clean`  | Remove build artefacts                             |
+| Target   | Description                                   |
+| -------- | --------------------------------------------- |
+| `help`   | Print available targets                       |
+| `build`  | Build the Dev Container image                 |
+| `run`    | Run the container with the workspace mounted  |
+| `test`   | Run cargo test inside the container           |
+| `lint`   | Run clippy (no-op outside the Dev Container)  |
+| `format` | Run rustfmt (no-op outside the Dev Container) |
+| `clean`  | Remove build artefacts                        |
 
 `lint` and `format` detect whether they are running inside a container by
 checking `$REMOTE_CONTAINERS`, `$CODESPACES`, and `/.dockerenv`. Outside a

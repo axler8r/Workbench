@@ -1,25 +1,37 @@
 {
   "name": "Python",
   "build": {
-    "dockerfile": "Dockerfile"
+    "dockerfile": "Dockerfile",
+  },
+  "features": {
+    "ghcr.io/devcontainers/features/common-utils:2.5.8": {
+      "installZsh": true,
+      "configureZshAsDefaultShell": true,
+      "installOhMyZsh": true,
+      "installOhMyZshConfig": true,
+      "username": "vscode",
+      "userUid": "1000",
+      "userGid": "1000",
+      "upgradePackages": false,
+    },
   },
   "customizations": {
     "vscode": {
       "extensions": [
         "ms-python.vscode-pylance",
         "charliermarsh.ruff",
-        "ms-python.black-formatter"
+        "ms-python.black-formatter",
       ],
       "settings": {
         "terminal.integrated.defaultProfile.linux": "zsh",
         "python.defaultInterpreterPath": "/usr/local/bin/python3",
         "[python]": {
-          "editor.defaultFormatter": "ms-python.black-formatter"
-        }
-      }
-    }
+          "editor.defaultFormatter": "ms-python.black-formatter",
+        },
+      },
+    },
   },
   "remoteUser": "vscode",
   "containerUser": "vscode",
-  "workspaceFolder": "/workspaces/python"
+  "workspaceFolder": "/workspaces/python",
 }

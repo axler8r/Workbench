@@ -1,21 +1,33 @@
 {
   "name": ".NET",
   "build": {
-    "dockerfile": "Dockerfile"
+    "dockerfile": "Dockerfile",
+  },
+  "features": {
+    "ghcr.io/devcontainers/features/common-utils:2.5.8": {
+      "installZsh": true,
+      "configureZshAsDefaultShell": true,
+      "installOhMyZsh": true,
+      "installOhMyZshConfig": true,
+      "username": "vscode",
+      "userUid": "1000",
+      "userGid": "1000",
+      "upgradePackages": false,
+    },
   },
   "customizations": {
     "vscode": {
       "extensions": [
         "ms-dotnettools.csdevkit",
-        "jmrog.vscode-nuget-package-manager"
+        "jmrog.vscode-nuget-package-manager",
       ],
       "settings": {
         "terminal.integrated.defaultProfile.linux": "zsh",
-        "dotnet.dotnetPath": "/usr/local/dotnet-sdk/dotnet"
-      }
-    }
+        "dotnet.dotnetPath": "/usr/local/dotnet-sdk/dotnet",
+      },
+    },
   },
   "remoteUser": "vscode",
   "containerUser": "vscode",
-  "workspaceFolder": "/workspaces/dotnet"
+  "workspaceFolder": "/workspaces/dotnet",
 }

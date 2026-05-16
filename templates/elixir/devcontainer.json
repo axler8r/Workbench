@@ -1,19 +1,29 @@
 {
   "name": "Elixir",
   "build": {
-    "dockerfile": "Dockerfile"
+    "dockerfile": "Dockerfile",
+  },
+  "features": {
+    "ghcr.io/devcontainers/features/common-utils:2.5.8": {
+      "installZsh": true,
+      "configureZshAsDefaultShell": true,
+      "installOhMyZsh": true,
+      "installOhMyZshConfig": true,
+      "username": "vscode",
+      "userUid": "1000",
+      "userGid": "1000",
+      "upgradePackages": false,
+    },
   },
   "customizations": {
     "vscode": {
-      "extensions": [
-        "jakebecker.elixir-ls"
-      ],
+      "extensions": ["jakebecker.elixir-ls"],
       "settings": {
-        "terminal.integrated.defaultProfile.linux": "zsh"
-      }
-    }
+        "terminal.integrated.defaultProfile.linux": "zsh",
+      },
+    },
   },
   "remoteUser": "vscode",
   "containerUser": "vscode",
-  "workspaceFolder": "/workspaces/elixir"
+  "workspaceFolder": "/workspaces/elixir",
 }

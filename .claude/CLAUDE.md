@@ -21,25 +21,26 @@ The root also contains a top-level `Makefile`, a root `README.md`, and a
 ## Dockerfile layer strategy
 
 | Layer | Purpose                          | Ships to production? |
-|-------|----------------------------------|----------------------|
+| ----- | -------------------------------- | -------------------- |
 | 1     | OS base                          | Yes                  |
 | 2     | Runtime                          | Yes                  |
 | 3     | Runtime dependencies & utilities | Yes                  |
 | 4     | Compiler / Interpreter           | No                   |
 
 Rules:
+
 - Order by change frequency — least volatile first
 - `--mount=type=cache` on every package manager cache directive
 - **No dev tooling in the Dockerfile at all** — linters, formatters, language servers,
   debuggers all go in `devcontainer.json` as features
 
 Per-stack base images:
-| Stack  | Runtime base                          | Compiler layer         |
+| Stack | Runtime base | Compiler layer |
 |--------|---------------------------------------|------------------------|
-| .NET   | `mcr.microsoft.com/dotnet/aspnet`     | `dotnet-sdk` (multi-stage) |
-| Elixir | `erlang` (OTP)                        | `elixir` + Mix         |
-| Python | `python:slim`                         | Full CPython + pip     |
-| Rust   | `debian:bookworm-slim`                | `rustup` + `cargo`     |
+| .NET | `mcr.microsoft.com/dotnet/aspnet` | `dotnet-sdk` (multi-stage) |
+| Elixir | `erlang` (OTP) | `elixir` + Mix |
+| Python | `python:slim` | Full CPython + pip |
+| Rust | `debian:bookworm-slim` | `rustup` + `cargo` |
 
 ## devcontainer.json rules
 
@@ -50,24 +51,24 @@ Per-stack base images:
 - Extensions installed via `customizations.vscode.extensions`
 
 Per-stack features and extensions:
-| Stack  | Features                                               | Extensions                                                   |
+| Stack | Features | Extensions |
 |--------|--------------------------------------------------------|--------------------------------------------------------------|
-| .NET   | `ghcr.io/devcontainers/features/dotnet`               | `ms-dotnettools.csdevkit`, `jmrog.vscode-nuget-package-manager` |
-| Elixir | `ghcr.io/devcontainers-contrib/features/elixir`       | `jakebecker.elixir-ls`                                       |
-| Python | `ghcr.io/devcontainers/features/python`               | `ms-python.vscode-pylance`, `charliermarsh.ruff`, `ms-python.black-formatter` |
-| Rust   | `ghcr.io/devcontainers/features/rust`                 | `rust-lang.rust-analyzer`                                    |
+| .NET | `ghcr.io/devcontainers/features/dotnet` | `ms-dotnettools.csdevkit`, `jmrog.vscode-nuget-package-manager` |
+| Elixir | `ghcr.io/devcontainers-contrib/features/elixir` | `jakebecker.elixir-ls` |
+| Python | `ghcr.io/devcontainers/features/python` | `ms-python.vscode-pylance`, `charliermarsh.ruff`, `ms-python.black-formatter` |
+| Rust | `ghcr.io/devcontainers/features/rust` | `rust-lang.rust-analyzer` |
 
 ## Makefile targets (every template)
 
-| Target   | Action                                                          |
-|----------|-----------------------------------------------------------------|
-| `help`   | Print available targets **(default)**                           |
-| `build`  | Build the Docker image                                          |
-| `run`    | Run the container                                               |
-| `test`   | Execute the test suite                                          |
-| `lint`   | Run the linter (no-op outside Dev Container)                    |
-| `format` | Run the formatter (no-op outside Dev Container)                 |
-| `clean`  | Remove build artefacts                                          |
+| Target   | Action                                          |
+| -------- | ----------------------------------------------- |
+| `help`   | Print available targets **(default)**           |
+| `build`  | Build the Docker image                          |
+| `run`    | Run the container                               |
+| `test`   | Execute the test suite                          |
+| `lint`   | Run the linter (no-op outside Dev Container)    |
+| `format` | Run the formatter (no-op outside Dev Container) |
+| `clean`  | Remove build artefacts                          |
 
 ## Quality standards
 

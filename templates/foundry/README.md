@@ -41,12 +41,17 @@ make run
 
 Four-stage multi-stage build. Each stage is independently targetable:
 
-| Stage      | Contents                                                                                              | Ships to production? |
-|------------|-------------------------------------------------------------------------------------------------------|----------------------|
-| `base`     | Pinned `mcr.microsoft.com/dotnet/aspnet:10.0.8-noble`. Locale and env only.                         | Yes                  |
-| `runtime`  | `ca-certificates`, `tini`. The ASP.NET runtime is inherited from the base image.                     | Yes                  |
-| `deps`     | `zsh`, `make`, `git`, `curl`, `build-essential`, `pkg-config`, `sudo`. `vscode` user (uid/gid 1000). | Yes                  |
-| `compiler` | .NET SDK 10.0.300 installed via `dotnet-install.sh` to `/usr/local/dotnet-sdk`.                      | No                   |
+| Stage      | Contents                                                                                                         | Ships to production? |
+| ---------- | ---------------------------------------------------------------------------------------------------------------- | -------------------- |
+| `base`     | Pinned `mcr.microsoft.com/dotnet/aspnet:10.0.8-noble`. Locale and env only.                                      | Yes                  |
+| `runtime`  | `ca-certificates`, `tini`. The ASP.NET runtime is inherited from the base image.                                 | Yes                  |
+| `deps`     | `build-essential`, `pkg-config`, `make`, `locales`. `vscode` user (uid/gid 1000, default shell `bash`).          | Yes                  |
+| `compiler` | `curl` (build-time fetch only) + .NET SDK 10.0.300 installed via `dotnet-install.sh` to `/usr/local/dotnet-sdk`. | No                   |
+
+The developer shell (`zsh` + oh-my-zsh), `git`, and `sudo` are added on top
+of the image by the `common-utils` feature in `devcontainer.json` — they are
+not part of the production-target `deps` stage. `curl` lives in the
+`compiler` stage because it is only needed to fetch `dotnet-install.sh`.
 
 The base image (`mcr.microsoft.com/dotnet/aspnet`) ships the ASP.NET runtime —
 enough to execute a published .NET application — but does NOT include
@@ -58,14 +63,21 @@ For slim production images, see [Production image](#production-image).
 
 ### `devcontainer.json`
 
-References the `Dockerfile` as its build source. The .NET SDK is already
-installed by the `compiler` stage, so the dotnet devcontainer feature is not
-used.
+References the `Dockerfile` as its build source. Two features are layered on
+top of the built image:
 
-The Azure CLI is installed via the
-`ghcr.io/devcontainers/features/azure-cli:1.2.9` feature. This is the correct
-place for a dev-only CLI tool: it does not belong in any production-facing
-Dockerfile stage.
+- `ghcr.io/devcontainers/features/common-utils:2.5.8` supplies the developer
+  shell (`zsh` + oh-my-zsh), `git`, and `sudo`, and configures zsh as the
+  default shell for the existing `vscode` user. `upgradePackages: false`
+  prevents the feature from running `apt-get upgrade` on every rebuild,
+  which would undermine the deterministic package set pinned by the
+  Dockerfile.
+- `ghcr.io/devcontainers/features/azure-cli:1.2.9` installs the Azure CLI.
+  This is the correct place for a dev-only CLI tool: it does not belong in
+  any production-facing Dockerfile stage.
+
+The .NET SDK is already installed by the `compiler` stage, so the dotnet
+devcontainer feature is not used.
 
 The `dotnet.dotnetPath` setting points VS Code to the SDK at
 `/usr/local/dotnet-sdk/dotnet` so that C# Dev Kit resolves the non-standard
@@ -75,10 +87,10 @@ install location correctly.
 
 Two overridable variables:
 
-| Variable     | Default              | Purpose                              |
-|--------------|----------------------|--------------------------------------|
-| `IMAGE_NAME` | `workbench-foundry`  | Docker image tag used by all targets |
-| `WORKSPACE`  | `$(CURDIR)`          | Host path mounted into the container |
+| Variable     | Default             | Purpose                              |
+| ------------ | ------------------- | ------------------------------------ |
+| `IMAGE_NAME` | `workbench-foundry` | Docker image tag used by all targets |
+| `WORKSPACE`  | `$(CURDIR)`         | Host path mounted into the container |
 
 The default target is `help`.
 
@@ -89,7 +101,7 @@ This file.
 ## Make targets
 
 | Target   | Description                                                             |
-|----------|-------------------------------------------------------------------------|
+| -------- | ----------------------------------------------------------------------- |
 | `help`   | Print available targets                                                 |
 | `build`  | Build the Dev Container image                                           |
 | `run`    | Run the container with the workspace mounted                            |

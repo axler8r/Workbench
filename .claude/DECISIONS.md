@@ -6,14 +6,54 @@ CLAUDE.md references it so it is loaded automatically next session.
 
 ## Status
 
-| Stack   | Status   | Session notes |
-|---------|----------|---------------|
-| Python  | Complete | Language-runtime base; pip build tools in compiler stage |
-| Rust    | Complete | First stack — established all baseline conventions |
-| .NET    | Complete | aspnet base image; SDK via dotnet-install.sh script |
-| Elixir  | Complete | BEAM/OTP base; Elixir installed from GitHub zip |
+| Stack  | Status   | Session notes                                            |
+| ------ | -------- | -------------------------------------------------------- |
+| Python | Complete | Language-runtime base; pip build tools in compiler stage |
+| Rust   | Complete | First stack — established all baseline conventions       |
+| .NET   | Complete | aspnet base image; SDK via dotnet-install.sh script      |
+| Elixir | Complete | BEAM/OTP base; Elixir installed from GitHub zip          |
 
 ## Locked Conventions
+
+### Dockerfile vs. devcontainer.json feature — decision rule
+
+> **A tool belongs in the Dockerfile only if it must be present in the
+> production image** (i.e. when the build target is the `deps` stage and no
+> dev-container features are applied). **Otherwise, it belongs as a feature in
+> `devcontainer.json`.**
+
+Three corollaries:
+
+1. **Build-time-only tooling invoked by a later Dockerfile stage** stays in
+   the Dockerfile. Features run _after_ the Dockerfile build completes, so
+   they cannot supply tools that earlier stages need. Place such tools in the
+   stage that actually uses them — e.g. `curl` is needed by `compiler` to
+   fetch language toolchains, so it lives in `compiler`, not `deps`. This
+   keeps the production-target image lean.
+2. **Production-required runtime libraries** stay in the Dockerfile (in the
+   appropriate `runtime` or `deps` stage).
+3. **Pure developer ergonomics** — shells, prompts, language servers,
+   linters, debuggers, sudo for interactive convenience — go in features.
+
+#### Quick lookup
+
+| Tool / artefact                          | Where                          | Why                                                                                                            |
+| ---------------------------------------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| `build-essential`                        | `deps`                         | Compile-time toolchain; downstream consumers may compile native code against `--target deps`                   |
+| `pkg-config`                             | `deps`                         | Same                                                                                                           |
+| `locales` + `locale-gen`                 | `deps`                         | UTF-8 locale must exist in production runtime                                                                  |
+| `make`                                   | implicit via `build-essential` | `build-essential` pulls in `make` as a transitive dep; no explicit entry needed                                |
+| `unzip` (elixir only)                    | `deps`                         | Used by `compiler` to extract the Elixir release; tiny, retained in deps for symmetry with other tooling       |
+| `curl`                                   | `compiler`                     | Build-time only — fetches `dotnet-install.sh`, the rustup installer, and the Elixir release. Keeps `deps` lean |
+| `vscode` user (uid/gid 1000)             | `deps`                         | Production should run as non-root; common-utils detects the existing user and just flips the default shell     |
+| `git`                                    | feature (`common-utils`)       | Pure dev tool; no Dockerfile stage uses it                                                                     |
+| `sudo`                                   | feature (`common-utils`)       | Dev-only privilege escalation                                                                                  |
+| `zsh` + oh-my-zsh + default-shell change | feature (`common-utils`)       | Pure shell ergonomics                                                                                          |
+| Linters, formatters, LSPs                | feature or extension           | Already the project's rule                                                                                     |
+
+The single feature `ghcr.io/devcontainers/features/common-utils:2.5.8`
+provides git, sudo, zsh, oh-my-zsh, and configures zsh as the default shell.
+No standalone `git` feature is needed — common-utils installs git already.
 
 ### Dockerfile
 
@@ -29,7 +69,7 @@ CLAUDE.md references it so it is loaded automatically next session.
 - **LABEL schema** — `maintainer`, `stack`, `layer` on every stage. Layer
   values lowercase: `base | runtime | deps | compiler`. Example:
   ```
-  LABEL maintainer="axl.mattheus@proton.me" \
+  LABEL maintainer="github.com/AxlER8R" \
         stack="rust" \
         layer="deps"
   ```
@@ -37,11 +77,13 @@ CLAUDE.md references it so it is loaded automatically next session.
   - `base` — OS image + `ENV` only. No packages.
   - `runtime` — Strictly what is needed to RUN a compiled binary (e.g.
     `ca-certificates`, `libssl3`, `tini`). Nothing else.
-  - `deps` — Developer shell (`zsh`, `make`, `git`, `curl`, `sudo`,
-    `locales`) **plus** compile-time toolchain (`build-essential`,
-    `pkg-config` and equivalents). `vscode` user created here.
-  - `compiler` — Language toolchain only (rustup, dotnet-sdk, elixir, etc.).
-    Dev-only; production users target `deps`.
+  - `deps` — Compile-time toolchain (`build-essential`, `pkg-config`)
+    - runtime requirements (`locales`). `vscode` user created here. **No
+      developer shell tooling** — `git`, `sudo`, `zsh`, `oh-my-zsh` are added
+      by the `common-utils` feature in `devcontainer.json`. `make` is available
+      transitively via `build-essential`; it is not listed explicitly.
+  - `compiler` — Language toolchain (rustup, dotnet-sdk, elixir, etc.) plus
+    `curl` to fetch them. Dev-only; production users target `deps`.
 - **Compile-time toolchain lives in `deps`** — `build-essential` and
   language-specific compile prerequisites go in `deps`, not `compiler`, so
   that `docker build --target deps` produces an image that can still compile
@@ -51,13 +93,13 @@ CLAUDE.md references it so it is loaded automatically next session.
   - `/var/lib/apt,sharing=locked`
   - Precede with `rm -f /etc/apt/apt.conf.d/docker-clean` or the cache mount
     is silently bypassed.
-- **`vscode` user** — uid/gid `1000`, NOPASSWD sudoer, default shell
-  `/usr/bin/zsh`, created in the `deps` stage. Creation snippet:
+- **`vscode` user** — uid/gid `1000`, default shell `/bin/bash` in the
+  Dockerfile, created in the `deps` stage. The `common-utils` feature flips
+  the default shell to zsh and installs sudo + oh-my-zsh on top in the dev
+  container. Creation snippet:
   ```
   RUN groupadd --gid 1000 vscode && \
-      useradd --uid 1000 --gid 1000 -m -s /usr/bin/zsh vscode && \
-      echo 'vscode ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/vscode && \
-      chmod 0440 /etc/sudoers.d/vscode
+      useradd --uid 1000 --gid 1000 -m -s /bin/bash vscode
   ```
 - **Toolchain install location** — system-wide (`/usr/local/<tool>`),
   chowned to `vscode:vscode` after install. Ensures the toolchain is
@@ -67,7 +109,9 @@ CLAUDE.md references it so it is loaded automatically next session.
   time via `postCreateCommand`.
 - **`WORKDIR`** — `/workspaces/<stack>` (e.g. `/workspaces/rust`). Must
   match `workspaceFolder` in `devcontainer.json`.
-- **`ENTRYPOINT`** — `["/usr/bin/tini", "--"]`; **`CMD`** — `["zsh"]`.
+- **`ENTRYPOINT`** — `["/usr/bin/tini", "--"]`; **`CMD`** — `["bash"]`
+  (zsh is added by the `common-utils` feature in the dev container; bare
+  `docker run` against a Dockerfile-only image falls back to bash).
 - **`USER`** — switch to `vscode` at the end of the `compiler` stage.
 - **Syntax directive** — `# syntax=docker/dockerfile:1.7` as the first line
   (enables `--mount=type=cache` and other BuildKit features).
@@ -76,11 +120,21 @@ CLAUDE.md references it so it is loaded automatically next session.
 
 - **Build source** — always `"build": { "dockerfile": "Dockerfile" }`.
   Never use a pre-built image reference.
-- **No `features` block by default** — if the Dockerfile already installs a
-  toolchain, do not use the matching devcontainer feature (avoids conflicts
-  and double-installs). Exception: if a feature provides something the
-  Dockerfile genuinely cannot (e.g. a complex VS Code integration), use it
-  and pin to exact semver (never `latest`).
+- **`common-utils` feature is mandatory** — every template adds
+  `ghcr.io/devcontainers/features/common-utils:2.5.8` with options:
+  `installZsh: true`, `configureZshAsDefaultShell: true`,
+  `installOhMyZsh: true`, `installOhMyZshConfig: true`,
+  `username: vscode`, `userUid: "1000"`, `userGid: "1000"`,
+  `upgradePackages: false`. This supplies the developer shell (zsh +
+  oh-my-zsh), git, sudo, and reuses the `vscode` user the Dockerfile already
+  created. `upgradePackages: false` is critical — without it, common-utils
+  runs `apt-get upgrade` on every build, undermining the deterministic
+  package set the Dockerfile pinned.
+- **Other features** — if the Dockerfile already installs a toolchain, do
+  not use the matching devcontainer feature (avoids conflicts and double-
+  installs). Exception: if a feature provides something the Dockerfile
+  genuinely cannot (e.g. a complex VS Code integration), use it and pin to
+  exact semver (never `latest`).
 - **Dev components via `postCreateCommand`** — clippy, rustfmt, rust-analyzer
   and equivalents are added by `postCreateCommand` after container start, not
   in the Dockerfile.
@@ -172,10 +226,12 @@ CLAUDE.md references it so it is loaded automatically next session.
   (`elixir-otp-27.zip`), extracted to `/usr/local/elixir`. No apt package.
 - **Elixir env vars** — `ELIXIR_VERSION`, `MIX_HOME=/usr/local/mix`,
   `HEX_HOME=/usr/local/hex`, `PATH=/usr/local/elixir/bin:$PATH`.
-- **`unzip` in deps stage** — required to extract the Elixir zip; it is the only
-  Elixir-specific addition to the `deps` package list.
+- **`unzip` in deps stage** — required by the compiler stage to extract the
+  Elixir zip; it is the only Elixir-specific addition to the `deps` package
+  list. Retained in `deps` (rather than moved to `compiler` alongside `curl`)
+  for symmetry with the rest of the build-tooling that already lives there.
 - **Hex and Rebar bootstrapped in compiler stage** — `mix local.hex --force &&
-  mix local.rebar --force` runs immediately after extraction, before ownership is
+mix local.rebar --force` runs immediately after extraction, before ownership is
   transferred to `vscode`.
 - **No `postCreateCommand`** — ElixirLS is provided via extension; no components
   need to be installed at container start.
@@ -191,7 +247,7 @@ CLAUDE.md references it so it is loaded automatically next session.
 - **Toolchain paths** — `RUSTUP_HOME=/usr/local/rustup`,
   `CARGO_HOME=/usr/local/cargo`, `PATH=/usr/local/cargo/bin:$PATH`
 - **rustup install flags** — `--no-modify-path --profile minimal
-  --default-toolchain 1.83.0`
+--default-toolchain 1.83.0`
 - **Cargo cache mount** — `--mount=type=cache,target=/usr/local/cargo/registry`
   on the rustup install `RUN`
 - **Dev components** — added via

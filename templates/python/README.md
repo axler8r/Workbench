@@ -34,12 +34,16 @@ make run
 
 Four-stage multi-stage build. Each stage is independently targetable:
 
-| Stage      | Contents                                                                                       | Ships to production? |
-|------------|------------------------------------------------------------------------------------------------|----------------------|
-| `base`     | Pinned `python:3.13-slim-bookworm`. Locale and env only.                                      | Yes                  |
-| `runtime`  | `ca-certificates`, `libssl3`, `tini`. Runtime ABI surface only.                               | Yes                  |
-| `deps`     | `zsh`, `make`, `git`, `curl`, `build-essential`, `pkg-config`, `sudo`. `vscode` user (uid/gid 1000). | Yes           |
-| `compiler` | Upgraded `pip` + `build`, `wheel`, `setuptools`. Python is inherited from the base image.     | No                   |
+| Stage      | Contents                                                                                                | Ships to production? |
+| ---------- | ------------------------------------------------------------------------------------------------------- | -------------------- |
+| `base`     | Pinned `python:3.13-slim-bookworm`. Locale and env only.                                                | Yes                  |
+| `runtime`  | `ca-certificates`, `libssl3`, `tini`. Runtime ABI surface only.                                         | Yes                  |
+| `deps`     | `build-essential`, `pkg-config`, `make`, `locales`. `vscode` user (uid/gid 1000, default shell `bash`). | Yes                  |
+| `compiler` | Upgraded `pip` + `build`, `wheel`, `setuptools`. Python is inherited from the base image.               | No                   |
+
+The developer shell (`zsh` + oh-my-zsh), `git`, and `sudo` are added on top
+of the image by the `common-utils` feature in `devcontainer.json` — they are
+not part of the production-target `deps` stage.
 
 The default `docker build` produces the `compiler` stage (full dev environment).
 For a production-ready runtime image without the build tools, see
@@ -47,9 +51,16 @@ For a production-ready runtime image without the build tools, see
 
 ### `devcontainer.json`
 
-References the `Dockerfile` as its build source. No `features` block is used:
-Python is already installed by the `python:3.13-slim-bookworm` base image, so
-adding a Python feature would duplicate work and risk version conflicts.
+References the `Dockerfile` as its build source. The
+`ghcr.io/devcontainers/features/common-utils:2.5.8` feature supplies the
+developer shell (`zsh` + oh-my-zsh), `git`, and `sudo`, and configures zsh
+as the default shell for the existing `vscode` user. `upgradePackages: false`
+prevents the feature from running `apt-get upgrade` on every rebuild, which
+would undermine the deterministic package set pinned by the Dockerfile.
+
+A Python feature is **not** used: Python is already installed by the
+`python:3.13-slim-bookworm` base image, so adding it would duplicate work
+and risk version conflicts.
 
 The `python.defaultInterpreterPath` setting is pinned to `/usr/local/bin/python3`
 so VS Code picks up the system Python immediately. The `[python]` language-scoped
@@ -60,7 +71,7 @@ formatter setting wires Black as the default formatter for Python files.
 Two overridable variables:
 
 | Variable     | Default            | Purpose                              |
-|--------------|--------------------|--------------------------------------|
+| ------------ | ------------------ | ------------------------------------ |
 | `IMAGE_NAME` | `workbench-python` | Docker image tag used by all targets |
 | `WORKSPACE`  | `$(CURDIR)`        | Host path mounted into the container |
 
@@ -72,15 +83,15 @@ This file.
 
 ## Make targets
 
-| Target   | Description                                        |
-|----------|----------------------------------------------------|
-| `help`   | Print available targets                            |
-| `build`  | Build the Dev Container image                      |
-| `run`    | Run the container with the workspace mounted       |
-| `test`   | Run pytest inside the container                    |
-| `lint`   | Run ruff (no-op outside the Dev Container)         |
-| `format` | Run black (no-op outside the Dev Container)        |
-| `clean`  | Remove build artefacts                             |
+| Target   | Description                                  |
+| -------- | -------------------------------------------- |
+| `help`   | Print available targets                      |
+| `build`  | Build the Dev Container image                |
+| `run`    | Run the container with the workspace mounted |
+| `test`   | Run pytest inside the container              |
+| `lint`   | Run ruff (no-op outside the Dev Container)   |
+| `format` | Run black (no-op outside the Dev Container)  |
+| `clean`  | Remove build artefacts                       |
 
 `lint` and `format` detect whether they are running inside a container by
 checking `$REMOTE_CONTAINERS`, `$CODESPACES`, and `/.dockerenv`. Outside a

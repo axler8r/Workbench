@@ -8,7 +8,7 @@
 # itself is not required in production.
 FROM erlang:27.3-slim AS base
 
-LABEL maintainer="axl.mattheus@proton.me" \
+LABEL maintainer="github.com/AxlER8R" \
       stack="elixir" \
       layer="base"
 
@@ -20,7 +20,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
 # =============================================================================
 FROM base AS runtime
 
-LABEL maintainer="axl.mattheus@proton.me" \
+LABEL maintainer="github.com/AxlER8R" \
       stack="elixir" \
       layer="runtime"
 
@@ -38,7 +38,7 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
 # =============================================================================
 FROM runtime AS deps
 
-LABEL maintainer="axl.mattheus@proton.me" \
+LABEL maintainer="github.com/AxlER8R" \
       stack="elixir" \
       layer="deps"
 
@@ -47,21 +47,14 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     rm -f /etc/apt/apt.conf.d/docker-clean && \
     apt-get update && apt-get install -y --no-install-recommends \
       build-essential \
-      curl \
-      git \
       locales \
-      make \
       pkg-config \
-      sudo \
       unzip \
-      zsh \
     && rm -rf /var/lib/apt/lists/* \
     && locale-gen en_US.UTF-8
 
 RUN groupadd --gid 1000 vscode && \
-    useradd --uid 1000 --gid 1000 -m -s /usr/bin/zsh vscode && \
-    echo 'vscode ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/vscode && \
-    chmod 0440 /etc/sudoers.d/vscode
+    useradd --uid 1000 --gid 1000 -m -s /bin/bash vscode
 
 # =============================================================================
 # Stage 4 — compiler: Elixir + Mix (dev-only; excluded from production image)
@@ -71,7 +64,7 @@ RUN groupadd --gid 1000 vscode && \
 # because mix release produces a self-contained Erlang release.
 FROM deps AS compiler
 
-LABEL maintainer="axl.mattheus@proton.me" \
+LABEL maintainer="github.com/AxlER8R" \
       stack="elixir" \
       layer="compiler"
 
@@ -79,6 +72,14 @@ ENV ELIXIR_VERSION=1.17.3 \
     MIX_HOME=/usr/local/mix \
     HEX_HOME=/usr/local/hex \
     PATH=/usr/local/elixir/bin:$PATH
+
+# curl is needed only to fetch the Elixir release; install it here so the
+# leaner deps stage (the production target) does not carry it.
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,target=/var/lib/apt,sharing=locked \
+    rm -f /etc/apt/apt.conf.d/docker-clean && \
+    apt-get update && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
 
 RUN curl -fsSL "https://github.com/elixir-lang/elixir/releases/download/v${ELIXIR_VERSION}/elixir-otp-27.zip" \
       -o /tmp/elixir.zip && \
@@ -91,4 +92,4 @@ RUN curl -fsSL "https://github.com/elixir-lang/elixir/releases/download/v${ELIXI
 WORKDIR /workspaces/elixir
 USER vscode
 ENTRYPOINT ["/usr/bin/tini", "--"]
-CMD ["zsh"]
+CMD ["bash"]

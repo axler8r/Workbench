@@ -1,21 +1,31 @@
 {
   "name": "Rust",
   "build": {
-    "dockerfile": "Dockerfile"
+    "dockerfile": "Dockerfile",
+  },
+  "features": {
+    "ghcr.io/devcontainers/features/common-utils:2.5.8": {
+      "installZsh": true,
+      "configureZshAsDefaultShell": true,
+      "installOhMyZsh": true,
+      "installOhMyZshConfig": true,
+      "username": "vscode",
+      "userUid": "1000",
+      "userGid": "1000",
+      "upgradePackages": false,
+    },
   },
   "postCreateCommand": "rustup component add clippy rustfmt rust-analyzer",
   "customizations": {
     "vscode": {
-      "extensions": [
-        "rust-lang.rust-analyzer"
-      ],
+      "extensions": ["rust-lang.rust-analyzer"],
       "settings": {
         "terminal.integrated.defaultProfile.linux": "zsh",
-        "rust-analyzer.check.command": "clippy"
-      }
-    }
+        "rust-analyzer.check.command": "clippy",
+      },
+    },
   },
   "remoteUser": "vscode",
   "containerUser": "vscode",
-  "workspaceFolder": "/workspaces/rust"
+  "workspaceFolder": "/workspaces/rust",
 }

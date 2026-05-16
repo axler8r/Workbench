@@ -34,12 +34,17 @@ make run
 
 Four-stage multi-stage build. Each stage is independently targetable:
 
-| Stage      | Contents                                                                                       | Ships to production? |
-|------------|------------------------------------------------------------------------------------------------|----------------------|
-| `base`     | Pinned `mcr.microsoft.com/dotnet/aspnet:9.0-bookworm-slim`. Locale and env only.             | Yes                  |
-| `runtime`  | `ca-certificates`, `tini`. The ASP.NET runtime (dotnet runtime + ASP.NET libs) is inherited from the base image. | Yes |
-| `deps`     | `zsh`, `make`, `git`, `curl`, `build-essential`, `pkg-config`, `sudo`. `vscode` user (uid/gid 1000). | Yes |
-| `compiler` | .NET SDK 9.0.105 installed via `dotnet-install.sh` to `/usr/local/dotnet-sdk`. | No |
+| Stage      | Contents                                                                                                         | Ships to production? |
+| ---------- | ---------------------------------------------------------------------------------------------------------------- | -------------------- |
+| `base`     | Pinned `mcr.microsoft.com/dotnet/aspnet:9.0-bookworm-slim`. Locale and env only.                                 | Yes                  |
+| `runtime`  | `ca-certificates`, `tini`. The ASP.NET runtime (dotnet runtime + ASP.NET libs) is inherited from the base image. | Yes                  |
+| `deps`     | `build-essential`, `pkg-config`, `make`, `locales`. `vscode` user (uid/gid 1000, default shell `bash`).          | Yes                  |
+| `compiler` | `curl` (build-time fetch only) + .NET SDK 9.0.105 installed via `dotnet-install.sh` to `/usr/local/dotnet-sdk`.  | No                   |
+
+The developer shell (`zsh` + oh-my-zsh), `git`, and `sudo` are added on top
+of the image by the `common-utils` feature in `devcontainer.json` — they are
+not part of the production-target `deps` stage. `curl` lives in the
+`compiler` stage because it is only needed to fetch `dotnet-install.sh`.
 
 The `base` image (`mcr.microsoft.com/dotnet/aspnet`) ships the ASP.NET
 runtime — enough to execute a published .NET application — but does NOT
@@ -52,11 +57,17 @@ environment). For slim production images, see
 
 ### `devcontainer.json`
 
-References the `Dockerfile` as its build source. No `features` block is
-used: the .NET SDK is already installed by the `compiler` stage, so adding
-the official dotnet feature would duplicate work. `dotnet format` (built
-into the SDK) provides formatting and linting without any additional tool
-installation.
+References the `Dockerfile` as its build source. The
+`ghcr.io/devcontainers/features/common-utils:2.5.8` feature supplies the
+developer shell (`zsh` + oh-my-zsh), `git`, and `sudo`, and configures zsh
+as the default shell for the existing `vscode` user. `upgradePackages: false`
+prevents the feature from running `apt-get upgrade` on every rebuild, which
+would undermine the deterministic package set pinned by the Dockerfile.
+
+The official dotnet feature is **not** used: the .NET SDK is already
+installed by the `compiler` stage, so adding it would duplicate work.
+`dotnet format` (built into the SDK) provides formatting and linting
+without any additional tool installation.
 
 The `dotnet.dotnetPath` setting points VS Code to the SDK location at
 `/usr/local/dotnet-sdk/dotnet` so that C# Dev Kit resolves the toolchain
@@ -67,7 +78,7 @@ correctly.
 Two overridable variables:
 
 | Variable     | Default            | Purpose                              |
-|--------------|--------------------|--------------------------------------|
+| ------------ | ------------------ | ------------------------------------ |
 | `IMAGE_NAME` | `workbench-dotnet` | Docker image tag used by all targets |
 | `WORKSPACE`  | `$(CURDIR)`        | Host path mounted into the container |
 
@@ -79,15 +90,15 @@ This file.
 
 ## Make targets
 
-| Target   | Description                                                  |
-|----------|--------------------------------------------------------------|
-| `help`   | Print available targets                                      |
-| `build`  | Build the Dev Container image                                |
-| `run`    | Run the container with the workspace mounted                 |
-| `test`   | Run dotnet test inside the container                         |
+| Target   | Description                                                             |
+| -------- | ----------------------------------------------------------------------- |
+| `help`   | Print available targets                                                 |
+| `build`  | Build the Dev Container image                                           |
+| `run`    | Run the container with the workspace mounted                            |
+| `test`   | Run dotnet test inside the container                                    |
 | `lint`   | Run dotnet format --verify-no-changes (no-op outside the Dev Container) |
-| `format` | Run dotnet format (no-op outside the Dev Container)          |
-| `clean`  | Remove build artefacts                                       |
+| `format` | Run dotnet format (no-op outside the Dev Container)                     |
+| `clean`  | Remove build artefacts                                                  |
 
 `lint` and `format` detect whether they are running inside a container by
 checking `$REMOTE_CONTAINERS`, `$CODESPACES`, and `/.dockerenv`. Outside a
