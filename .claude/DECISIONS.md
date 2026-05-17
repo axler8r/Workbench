@@ -6,12 +6,13 @@ CLAUDE.md references it so it is loaded automatically next session.
 
 ## Status
 
-| Stack  | Status   | Session notes                                            |
-| ------ | -------- | -------------------------------------------------------- |
-| Python | Complete | Language-runtime base; pip build tools in compiler stage |
-| Rust   | Complete | First stack — established all baseline conventions       |
-| .NET   | Complete | aspnet base image; SDK via dotnet-install.sh script      |
-| Elixir | Complete | BEAM/OTP base; Elixir installed from GitHub zip          |
+| Stack   | Status   | Session notes                                                   |
+| ------- | -------- | --------------------------------------------------------------- |
+| Python  | Complete | Language-runtime base; pip build tools in compiler stage        |
+| Rust    | Complete | First stack — established all baseline conventions              |
+| .NET    | Complete | aspnet base image; SDK via dotnet-install.sh script             |
+| Elixir  | Complete | BEAM/OTP base; Elixir installed from GitHub zip                 |
+| Foundry | Complete | .NET 10 specialisation; azure-cli feature; no postCreateCommand |
 
 ## Locked Conventions
 
@@ -254,3 +255,21 @@ mix local.rebar --force` runs immediately after extraction, before ownership is
   `rustup component add clippy rustfmt rust-analyzer` in `postCreateCommand`
 - **Extension** — `rust-lang.rust-analyzer` only; wired to clippy via
   `"rust-analyzer.check.command": "clippy"` in devcontainer settings
+
+### Foundry-specific (locked 2026-05-16)
+
+- **Base image** — `mcr.microsoft.com/dotnet/aspnet:10.0.8-noble`
+- **SDK version** — `10.0.300`
+- **SDK install method** — `dotnet-install.sh` script (not apt), installed to
+  `DOTNET_ROOT=/usr/local/dotnet-sdk`; `PATH` extended with that directory.
+- **SDK env vars** — `DOTNET_CLI_TELEMETRY_OPTOUT=1` and `DOTNET_NOLOGO=1` set in
+  the compiler stage.
+- **No `postCreateCommand`** — the .NET 10 SDK ships with all necessary dev tools;
+  nothing extra is needed at container start.
+- **Azure CLI** — added via `ghcr.io/devcontainers/features/azure-cli:1.2.9` in
+  `devcontainer.json` (dev-only; not in any Dockerfile stage).
+- **Extensions** — `ms-dotnettools.csdevkit`, `jmrog.vscode-nuget-package-manager`.
+- **devcontainer settings** — `dotnet.dotnetPath: "/usr/local/dotnet-sdk/dotnet"` so
+  the C# Dev Kit resolves the non-standard install location.
+- **lint target** — `dotnet format --verify-no-changes`; **format target** — `dotnet format`
+- **clean target** — `dotnet clean`; also removes the Docker image.

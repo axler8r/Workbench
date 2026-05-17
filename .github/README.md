@@ -1,17 +1,18 @@
 # Dev Container Templates
 
-Production-quality VS Code Dev Container skeletons for four language stacks.
+Production-quality VS Code Dev Container skeletons for five language stacks.
 Each template is self-contained and ready to use with "Dev Containers: Reopen
 in Container" — or independently via Docker and `make`.
 
 ## Templates
 
-| Stack  | Directory          | Base image                                | Compiler layer                |
-| ------ | ------------------ | ----------------------------------------- | ----------------------------- |
-| .NET   | `templates/dotnet` | `mcr.microsoft.com/dotnet/aspnet:9.0-...` | .NET SDK 9 via dotnet-install |
-| Elixir | `templates/elixir` | `erlang:27.3-slim`                        | Elixir 1.17.3 + Mix           |
-| Python | `templates/python` | `python:3.13-slim-bookworm`               | pip + build tools             |
-| Rust   | `templates/rust`   | `debian:bookworm-20250630-slim`           | rustup + cargo 1.83.0         |
+| Stack   | Directory             | Base image                                      | Compiler layer                       |
+| ------- | --------------------- | ----------------------------------------------- | ------------------------------------ |
+| .NET    | `templates/dotnet`    | `mcr.microsoft.com/dotnet/aspnet:9.0-...`       | .NET SDK 9 via dotnet-install        |
+| Elixir  | `templates/elixir`    | `erlang:27.3-slim`                              | Elixir 1.17.3 + Mix                  |
+| Foundry | `templates/foundry`   | `mcr.microsoft.com/dotnet/aspnet:10.0.8-noble`  | .NET SDK 10.0.300 via dotnet-install |
+| Python  | `templates/python`    | `python:3.13-slim-bookworm`                     | pip + build tools                    |
+| Rust    | `templates/rust`      | `debian:bookworm-20250630-slim`                 | rustup + cargo 1.83.0                |
 
 Each template contains exactly four files:
 
@@ -35,7 +36,7 @@ follows:
 | `README.md`         | `.devcontainer/` |
 | `Makefile`          | project root     |
 
-Replace `rust` with `python`, `dotnet`, or `elixir` as needed.
+Replace `rust` with `dotnet`, `elixir`, `foundry`, or `python` as needed.
 
 ### install.sh (Linux / macOS)
 

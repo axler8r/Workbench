@@ -1,12 +1,12 @@
 # /build-root
 
-Generate the top-level repository files. Run only after all four stack templates
+Generate the top-level repository files. Run only after all five stack templates
 are complete and their entries in DECISIONS.md are up to date.
 
 ## Files to generate
 
-1. `Makefile` — iterates across all four templates for `build`, `test`, and `clean`
-2. `README.md` — root overview referencing all four templates; documents repo structure
+1. `Makefile` — iterates across all five templates for `build`, `test`, and `clean`
+2. `README.md` — root overview referencing all five templates; documents repo structure
 3. `.devcontainer/devcontainer.json` — meta-project Dev Container for working on the
    templates themselves
 

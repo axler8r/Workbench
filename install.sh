@@ -3,7 +3,7 @@ set -euo pipefail
 
 REPO="axler8r/Workbench"
 BRANCH="stable"
-VALID_STACKS="dotnet elixir python rust"
+VALID_STACKS="dotnet elixir foundry python rust"
 STACK=""
 
 usage() {

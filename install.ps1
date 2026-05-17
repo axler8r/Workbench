@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)]
-    [ValidateSet('dotnet', 'elixir', 'python', 'rust')]
+    [ValidateSet('dotnet', 'elixir', 'foundry', 'python', 'rust')]
     [string]$Stack
 )
 

@@ -2,8 +2,8 @@
 
 ## What this repository is
 
-A collection of four production-quality **VS Code Dev Container** skeletons,
-one per language stack: `.NET`, `Elixir`, `Python`, `Rust`.
+A collection of five production-quality **VS Code Dev Container** skeletons,
+one per language stack: `.NET`, `Elixir`, `Foundry`, `Python`, `Rust`.
 
 Each skeleton contains exactly four files:
 
@@ -35,12 +35,13 @@ Rules:
   debuggers all go in `devcontainer.json` as features
 
 Per-stack base images:
-| Stack | Runtime base | Compiler layer |
-|--------|---------------------------------------|------------------------|
-| .NET | `mcr.microsoft.com/dotnet/aspnet` | `dotnet-sdk` (multi-stage) |
-| Elixir | `erlang` (OTP) | `elixir` + Mix |
-| Python | `python:slim` | Full CPython + pip |
-| Rust | `debian:bookworm-slim` | `rustup` + `cargo` |
+| Stack   | Runtime base                                 | Compiler layer                    |
+|---------|----------------------------------------------|-----------------------------------|
+| .NET    | `mcr.microsoft.com/dotnet/aspnet`            | `dotnet-sdk` (multi-stage)        |
+| Elixir  | `erlang` (OTP)                               | `elixir` + Mix                    |
+| Foundry | `mcr.microsoft.com/dotnet/aspnet` (noble/10) | .NET SDK 10 via dotnet-install.sh |
+| Python  | `python:slim`                                | Full CPython + pip                |
+| Rust    | `debian:bookworm-slim`                       | `rustup` + `cargo`                |
 
 ## devcontainer.json rules
 
@@ -51,12 +52,13 @@ Per-stack base images:
 - Extensions installed via `customizations.vscode.extensions`
 
 Per-stack features and extensions:
-| Stack | Features | Extensions |
-|--------|--------------------------------------------------------|--------------------------------------------------------------|
-| .NET | `ghcr.io/devcontainers/features/dotnet` | `ms-dotnettools.csdevkit`, `jmrog.vscode-nuget-package-manager` |
-| Elixir | `ghcr.io/devcontainers-contrib/features/elixir` | `jakebecker.elixir-ls` |
-| Python | `ghcr.io/devcontainers/features/python` | `ms-python.vscode-pylance`, `charliermarsh.ruff`, `ms-python.black-formatter` |
-| Rust | `ghcr.io/devcontainers/features/rust` | `rust-lang.rust-analyzer` |
+| Stack   | Features                                                | Extensions                                                                     |
+|---------|--------------------------------------------------------|--------------------------------------------------------------------------------|
+| .NET    | `ghcr.io/devcontainers/features/dotnet`                | `ms-dotnettools.csdevkit`, `jmrog.vscode-nuget-package-manager`                |
+| Elixir  | `ghcr.io/devcontainers-contrib/features/elixir`        | `jakebecker.elixir-ls`                                                         |
+| Foundry | `ghcr.io/devcontainers/features/azure-cli:1.2.9`       | `ms-dotnettools.csdevkit`, `jmrog.vscode-nuget-package-manager`                |
+| Python  | `ghcr.io/devcontainers/features/python`                | `ms-python.vscode-pylance`, `charliermarsh.ruff`, `ms-python.black-formatter`  |
+| Rust    | `ghcr.io/devcontainers/features/rust`                  | `rust-lang.rust-analyzer`                                                      |
 
 ## Makefile targets (every template)
 
@@ -73,7 +75,7 @@ Per-stack features and extensions:
 ## Quality standards
 
 - No unnecessary packages — every included tool has a documented reason
-- Consistent naming conventions, label schemas, and formatting across all four templates
+- Consistent naming conventions, label schemas, and formatting across all five templates
 - `LABEL` metadata on every Dockerfile: `maintainer`, `stack`, `layer`
 - Works out of the box with "Dev Containers: Reopen in Container"
 
@@ -87,9 +89,10 @@ CI/CD, application code, Kubernetes/Compose orchestration, registry push workflo
 2. Rust (leaner runtime, good contrast)
 3. .NET (multi-stage build variation)
 4. Elixir (most nuanced BEAM/Mix distinction)
+5. Foundry (Azure AI Foundry specialisation of .NET)
 
 Top-level files (`Makefile`, `README.md`, `.devcontainer/`) are written last,
-once all four templates are complete.
+once all five templates are complete.
 
 ## Cross-session decisions
 
