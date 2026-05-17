@@ -178,7 +178,7 @@ No standalone `git` feature is needed — common-utils installs git already.
 - **Production image section** — every README documents
   `docker build --target deps -t myapp-runtime .` and explains what the
   `deps` stage provides for downstream use.
-- **Conventions link** — last section links to `../../DECISIONS.md`.
+- **Conventions link** — last section links to `../../docs/CONVENTIONS.md`.
 
 ### Python-specific (locked 2026-05-15)
 

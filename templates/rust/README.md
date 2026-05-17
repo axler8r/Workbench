@@ -124,4 +124,4 @@ native crates can be compiled against system libraries if needed.
 ## Conventions
 
 Project-wide template conventions are captured in
-[DECISIONS.md](../../.claude/DECISIONS.md) in the `.claude/` directory.
+[CONVENTIONS.md](../../docs/CONVENTIONS.md).

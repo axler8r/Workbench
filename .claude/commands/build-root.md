@@ -1,7 +1,7 @@
 # /build-root
 
 Generate the top-level repository files. Run only after all five stack templates
-are complete and their entries in DECISIONS.md are up to date.
+are complete and their entries in docs/CONVENTIONS.md are up to date.
 
 ## Files to generate
 
@@ -19,4 +19,4 @@ are complete and their entries in DECISIONS.md are up to date.
 - Meta devcontainer should be minimal — just enough to edit Dockerfiles and Makefiles
   comfortably (shell, Docker-in-Docker or Docker-outside-Docker, editor extensions for
   Dockerfile and Makefile).
-- Read DECISIONS.md before generating anything.
+- Read docs/CONVENTIONS.md before generating anything.

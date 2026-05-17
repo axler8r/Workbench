@@ -136,4 +136,4 @@ from the `python:3.13-slim-bookworm` base image and is present in all stages.
 ## Conventions
 
 Project-wide template conventions are captured in
-[DECISIONS.md](../../.claude/DECISIONS.md) in the `.claude/` directory.
+[CONVENTIONS.md](../../docs/CONVENTIONS.md).

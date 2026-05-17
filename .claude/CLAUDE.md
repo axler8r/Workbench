@@ -96,7 +96,7 @@ once all five templates are complete.
 
 ## Cross-session decisions
 
-See [DECISIONS.md](./DECISIONS.md) for conventions locked in during previous
+See [CONVENTIONS.md](../docs/CONVENTIONS.md) for conventions locked in during previous
 sessions. **Read it before generating any file.**
 
 ## File generation order within a session

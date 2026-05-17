@@ -150,4 +150,4 @@ make test     # run the test suite inside the container
 
 Cross-session implementation decisions — exact image tags, pinned versions,
 Makefile variable names, README structure — are recorded in
-[DECISIONS.md](.claude/DECISIONS.md).
+[CONVENTIONS.md](docs/CONVENTIONS.md).
